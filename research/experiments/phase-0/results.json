@@ -1,0 +1,191 @@
+{
+  "cases_checked": 25,
+  "observations": {
+    "absent-account": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "unavailable"
+    },
+    "after-join-private-false": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "public:ImportReady"
+      ],
+      "outcome": "ok"
+    },
+    "after-join-private-true": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "public:ImportReady"
+      ],
+      "outcome": "ok"
+    },
+    "birch-account": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "read:birch/17:rowan",
+        "reply:rowan:b1"
+      ],
+      "outcome": "birch-title"
+    },
+    "cached-read-at-current-epoch": {
+      "appended": 0,
+      "cache": "hit",
+      "events": [
+        "read:cedar/17:casey",
+        "reply:casey:c1"
+      ],
+      "outcome": "cedar-title"
+    },
+    "cancel-after-append": {
+      "appended": 1,
+      "cache": "unused",
+      "events": [
+        "file-read:incoming/fixture.csv",
+        "close:incoming/fixture.csv",
+        "append:owned-fixture-record"
+      ],
+      "outcome": "committed"
+    },
+    "cancel-before-append": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "file-read:incoming/fixture.csv",
+        "close:incoming/fixture.csv"
+      ],
+      "outcome": "cancelled"
+    },
+    "cedar-account": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "read:cedar/17:casey",
+        "reply:casey:c1"
+      ],
+      "outcome": "cedar-title"
+    },
+    "declared-origin-sibling": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "allowed"
+    },
+    "foreign-account": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "unavailable"
+    },
+    "formatter-admission-denial": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "refused"
+    },
+    "formatter-allowed": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "fixture-display"
+    },
+    "formatter-broker-denial": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "unavailable"
+    },
+    "fresh-other-tenant-after-change": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "read:birch/17:rowan",
+        "reply:rowan:b1"
+      ],
+      "outcome": "birch-title"
+    },
+    "guarded-private-false": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "refused"
+    },
+    "guarded-private-true": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "refused"
+    },
+    "invalid-record": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "file-read:incoming/fixture.csv",
+        "close:incoming/fixture.csv"
+      ],
+      "outcome": "invalid-record"
+    },
+    "revoke-before-cached-read": {
+      "appended": 0,
+      "cache": "hit",
+      "events": [],
+      "outcome": "unavailable"
+    },
+    "revoke-between-read-and-reply": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "read:cedar/17:casey"
+      ],
+      "outcome": "unavailable"
+    },
+    "same-name-other-root": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "unavailable"
+    },
+    "unendorsed-origin": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "refused"
+    },
+    "valid-import": {
+      "appended": 1,
+      "cache": "unused",
+      "events": [
+        "file-read:incoming/fixture.csv",
+        "close:incoming/fixture.csv",
+        "append:owned-fixture-record"
+      ],
+      "outcome": "committed"
+    },
+    "value-only-control-private-false": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [],
+      "outcome": "ok"
+    },
+    "value-only-control-private-true": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "public:ImportReady"
+      ],
+      "outcome": "ok"
+    },
+    "wrong-reply-nonce": {
+      "appended": 0,
+      "cache": "unused",
+      "events": [
+        "read:cedar/17:casey"
+      ],
+      "outcome": "unavailable"
+    }
+  }
+}
