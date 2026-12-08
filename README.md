@@ -24,4 +24,8 @@ The preview also includes a Lean proof of information flow for a small sequentia
 
 ## Project status
 
-The current work includes executable models, a draft core specification, and early host experiments. The compiler, runtime, and Python migration tools are future milestones. The project aims to release its specification and core toolchain under an open-source license. License selection is pending.
+The current work includes executable models, a draft core specification, and early host experiments. The compiler, runtime, and Python migration tools are future milestones.
+
+## License
+
+Rindr is licensed under the Apache License, Version 2.0. [License text](LICENSE)
