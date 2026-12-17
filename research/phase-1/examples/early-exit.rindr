@@ -1,0 +1,10 @@
+@effects(authorize_read, read, reply)
+def serve(key: AccountKey, caller: Request, sink: Request, stop_delivery: Bool, private_flag: Secret[Bool]) -> ReplyStatus:
+    continue_delivery = stop_delivery == False
+    grant = authorize_read(key, caller)
+    lookup = read(grant)
+    should_return = not continue_delivery
+    quiet = private_flag and should_return
+    if should_return:
+        return ReplyStatus.NO_CONTENT
+    return reply(lookup, sink)

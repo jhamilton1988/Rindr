@@ -1,0 +1,18 @@
+{
+  "request-service": {
+    "effects": ["authorizeRead", "read", "reply"],
+    "code": [["authorizeRead"], ["read"], ["reply"]]
+  },
+  "append": {
+    "effects": ["authorizeAppend", "append"],
+    "code": [["authorizeAppend"], ["guard", ["conj", ["conj", ["public"], ["same", ["bit", true], ["neg", ["bit", false]]]], ["bit", true]]], ["append"]]
+  },
+  "append-inverted": {
+    "effects": ["authorizeAppend", "append"],
+    "code": [["authorizeAppend"], ["guard", ["neg", ["public"]]], ["append"]]
+  },
+  "append-unguarded": {
+    "effects": ["authorizeAppend", "append"],
+    "code": [["authorizeAppend"], ["append"]]
+  }
+}

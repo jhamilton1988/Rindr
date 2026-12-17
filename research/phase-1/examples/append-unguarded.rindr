@@ -1,0 +1,6 @@
+@effects(authorize_append, append)
+def write_row(ledger: LedgerKey, caller: Request, row: Text, proceed: Bool, private_flag: Secret[Bool]) -> AppendStatus:
+    gate = proceed and not False
+    permit = authorize_append(ledger, caller)
+    quiet = private_flag == gate
+    return append(permit, row)

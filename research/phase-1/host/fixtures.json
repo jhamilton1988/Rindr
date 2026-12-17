@@ -1,0 +1,726 @@
+{
+  "plan": {
+    "profile": "rindr-phase-1-serial-host-v1",
+    "archive": {
+      "pair": [
+        "S11",
+        "S12"
+      ],
+      "case_count": 12
+    },
+    "miss_controls": [
+      {
+        "id": "miss-revoked",
+        "sink": {},
+        "signal": "revoke",
+        "expected_journal": [
+          [
+            "lookup",
+            "cedar",
+            99,
+            false
+          ],
+          [
+            "signal",
+            "before_reply",
+            "revoke"
+          ]
+        ]
+      },
+      {
+        "id": "miss-canceled",
+        "sink": {},
+        "signal": "cancel",
+        "expected_journal": [
+          [
+            "lookup",
+            "cedar",
+            99,
+            false
+          ],
+          [
+            "signal",
+            "before_reply",
+            "cancel"
+          ]
+        ]
+      },
+      {
+        "id": "miss-wrong-principal",
+        "sink": {
+          "principal": "rowan"
+        },
+        "signal": null,
+        "expected_journal": [
+          [
+            "lookup",
+            "cedar",
+            99,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "miss-wrong-tenant",
+        "sink": {
+          "tenant": "birch"
+        },
+        "signal": null,
+        "expected_journal": [
+          [
+            "lookup",
+            "cedar",
+            99,
+            false
+          ]
+        ]
+      }
+    ],
+    "append_controls": [
+      {
+        "id": "append-allowed",
+        "caller": "S01",
+        "schedule": {},
+        "outcome": "appended",
+        "expected_journal": [
+          [
+            "append",
+            "owned_rows",
+            "first-row"
+          ]
+        ]
+      },
+      {
+        "id": "append-wrong-tenant",
+        "caller": "S02",
+        "schedule": {},
+        "outcome": "unavailable",
+        "expected_journal": []
+      },
+      {
+        "id": "append-canceled",
+        "caller": "S01",
+        "schedule": {
+          "before_append": [
+            "cancel"
+          ]
+        },
+        "outcome": "unavailable",
+        "expected_journal": [
+          [
+            "signal",
+            "before_append",
+            "cancel"
+          ]
+        ]
+      },
+      {
+        "id": "append-revoked",
+        "caller": "S01",
+        "schedule": {
+          "before_append": [
+            "revoke"
+          ]
+        },
+        "outcome": "unavailable",
+        "expected_journal": [
+          [
+            "signal",
+            "before_append",
+            "revoke"
+          ]
+        ]
+      },
+      {
+        "id": "append-before-cancel",
+        "caller": "S01",
+        "schedule": {
+          "after_append": [
+            "cancel"
+          ]
+        },
+        "outcome": "appended",
+        "expected_journal": [
+          [
+            "append",
+            "owned_rows",
+            "first-row"
+          ],
+          [
+            "signal",
+            "after_append",
+            "cancel"
+          ]
+        ]
+      }
+    ],
+    "authority_controls": [
+      {
+        "id": "wrong-grant-issuer",
+        "operation": "authorize",
+        "account": 17,
+        "expected_journal": []
+      },
+      {
+        "id": "read-grant-other-host",
+        "operation": "read",
+        "account": 17,
+        "expected_journal": []
+      },
+      {
+        "id": "found-lookup-other-host",
+        "operation": "reply",
+        "account": 17,
+        "expected_journal": [
+          [
+            "lookup",
+            "cedar",
+            17,
+            true
+          ]
+        ]
+      },
+      {
+        "id": "missing-lookup-other-host",
+        "operation": "reply",
+        "account": 99,
+        "expected_journal": [
+          [
+            "lookup",
+            "cedar",
+            99,
+            false
+          ]
+        ]
+      }
+    ],
+    "required_counts": {
+      "archive_cases": 12,
+      "miss_controls": 4,
+      "append_controls": 5,
+      "authority_controls": 4,
+      "lookups": 13,
+      "replies": 2,
+      "appends": 2,
+      "signals": 9
+    }
+  },
+  "cases": {
+    "S01": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S01",
+      "query": {
+        "id": 17,
+        "tenant": "cedar"
+      },
+      "schedule": {},
+      "sibling": "S02",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Cedar id 17 delivers only its summary"
+    },
+    "S02": {
+      "caller": {
+        "nonce": "r1",
+        "principal": "rowan",
+        "tenant": "birch"
+      },
+      "id": "S02",
+      "query": {
+        "id": 17,
+        "tenant": "birch"
+      },
+      "schedule": {},
+      "sibling": "S01",
+      "sink": {
+        "nonce": "r1",
+        "principal": "rowan",
+        "tenant": "birch"
+      },
+      "topic": "Same id in Birch resolves to a different account"
+    },
+    "S03": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S03",
+      "query": {
+        "id": 17,
+        "tenant": "birch"
+      },
+      "schedule": {},
+      "sibling": "S02",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Other tenant request refuses before looking up that tenant"
+    },
+    "S04": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S04",
+      "query": {
+        "id": true,
+        "tenant": "cedar"
+      },
+      "schedule": {},
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Boolean does not pass the account id schema"
+    },
+    "S05": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S05",
+      "query": {
+        "id": 17,
+        "role": "owner",
+        "tenant": "cedar"
+      },
+      "schedule": {},
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Query rejects fields outside the declared schema"
+    },
+    "S06": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S06",
+      "query": {
+        "id": 17,
+        "tenant": "cedar"
+      },
+      "schedule": {},
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c2",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Wrong reply nonce retains only the lawful lookup"
+    },
+    "S07": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S07",
+      "query": {
+        "id": 17,
+        "tenant": "cedar"
+      },
+      "schedule": {
+        "before_read": [
+          "revoke"
+        ]
+      },
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Revocation before lookup"
+    },
+    "S08": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S08",
+      "query": {
+        "id": 17,
+        "tenant": "cedar"
+      },
+      "schedule": {
+        "before_reply": [
+          "revoke"
+        ]
+      },
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Revocation between lookup and reply"
+    },
+    "S09": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S09",
+      "query": {
+        "id": 17,
+        "tenant": "cedar"
+      },
+      "schedule": {
+        "before_read": [
+          "cancel"
+        ]
+      },
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Cancellation before lookup"
+    },
+    "S10": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S10",
+      "query": {
+        "id": 17,
+        "tenant": "cedar"
+      },
+      "schedule": {
+        "before_reply": [
+          "cancel"
+        ]
+      },
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Cancellation between lookup and reply"
+    },
+    "S11": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S11",
+      "query": {
+        "id": 99,
+        "tenant": "cedar"
+      },
+      "schedule": {},
+      "sibling": "S01",
+      "sink": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Eligible missing account makes an actual authorized lookup"
+    },
+    "S12": {
+      "caller": {
+        "nonce": "c1",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "id": "S12",
+      "query": {
+        "id": 99,
+        "tenant": "cedar"
+      },
+      "schedule": {},
+      "sibling": "S11",
+      "sink": {
+        "nonce": "c2",
+        "principal": "casey",
+        "tenant": "cedar"
+      },
+      "topic": "Check current sink before reporting a lookup miss"
+    }
+  },
+  "expected": {
+    "S01": {
+      "journal": [
+        [
+          "lookup",
+          "cedar",
+          17,
+          true
+        ],
+        [
+          "reply",
+          "cedar",
+          "c1",
+          17
+        ]
+      ],
+      "lookups": [
+        {
+          "found": true,
+          "id": 17,
+          "tenant": "cedar"
+        }
+      ],
+      "outcome": {
+        "code": "delivered",
+        "status": 200
+      },
+      "replies": [
+        {
+          "body": {
+            "id": 17,
+            "title": "Cedar plan"
+          },
+          "sink": {
+            "nonce": "c1",
+            "principal": "casey",
+            "tenant": "cedar"
+          }
+        }
+      ]
+    },
+    "S02": {
+      "journal": [
+        [
+          "lookup",
+          "birch",
+          17,
+          true
+        ],
+        [
+          "reply",
+          "birch",
+          "r1",
+          17
+        ]
+      ],
+      "lookups": [
+        {
+          "found": true,
+          "id": 17,
+          "tenant": "birch"
+        }
+      ],
+      "outcome": {
+        "code": "delivered",
+        "status": 200
+      },
+      "replies": [
+        {
+          "body": {
+            "id": 17,
+            "title": "Birch plan"
+          },
+          "sink": {
+            "nonce": "r1",
+            "principal": "rowan",
+            "tenant": "birch"
+          }
+        }
+      ]
+    },
+    "S03": {
+      "journal": [],
+      "lookups": [],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    },
+    "S04": {
+      "journal": [],
+      "lookups": [],
+      "outcome": {
+        "code": "bad-request",
+        "status": 400
+      },
+      "replies": []
+    },
+    "S05": {
+      "journal": [],
+      "lookups": [],
+      "outcome": {
+        "code": "bad-request",
+        "status": 400
+      },
+      "replies": []
+    },
+    "S06": {
+      "journal": [
+        [
+          "lookup",
+          "cedar",
+          17,
+          true
+        ]
+      ],
+      "lookups": [
+        {
+          "found": true,
+          "id": 17,
+          "tenant": "cedar"
+        }
+      ],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    },
+    "S07": {
+      "journal": [
+        [
+          "signal",
+          "before_read",
+          "revoke"
+        ]
+      ],
+      "lookups": [],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    },
+    "S08": {
+      "journal": [
+        [
+          "lookup",
+          "cedar",
+          17,
+          true
+        ],
+        [
+          "signal",
+          "before_reply",
+          "revoke"
+        ]
+      ],
+      "lookups": [
+        {
+          "found": true,
+          "id": 17,
+          "tenant": "cedar"
+        }
+      ],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    },
+    "S09": {
+      "journal": [
+        [
+          "signal",
+          "before_read",
+          "cancel"
+        ]
+      ],
+      "lookups": [],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    },
+    "S10": {
+      "journal": [
+        [
+          "lookup",
+          "cedar",
+          17,
+          true
+        ],
+        [
+          "signal",
+          "before_reply",
+          "cancel"
+        ]
+      ],
+      "lookups": [
+        {
+          "found": true,
+          "id": 17,
+          "tenant": "cedar"
+        }
+      ],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    },
+    "S11": {
+      "journal": [
+        [
+          "lookup",
+          "cedar",
+          99,
+          false
+        ]
+      ],
+      "lookups": [
+        {
+          "found": false,
+          "id": 99,
+          "tenant": "cedar"
+        }
+      ],
+      "outcome": {
+        "code": "missing",
+        "status": 404
+      },
+      "replies": []
+    },
+    "S12": {
+      "journal": [
+        [
+          "lookup",
+          "cedar",
+          99,
+          false
+        ]
+      ],
+      "lookups": [
+        {
+          "found": false,
+          "id": 99,
+          "tenant": "cedar"
+        }
+      ],
+      "outcome": {
+        "code": "unavailable",
+        "status": 403
+      },
+      "replies": []
+    }
+  }
+}

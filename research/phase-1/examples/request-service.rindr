@@ -1,0 +1,8 @@
+@effects(authorize_read, read, reply)
+def serve(key: AccountKey, caller: Request, sink: Request, ready: Bool, private_flag: Secret[Bool]) -> ReplyStatus:
+    stable = ready and not False
+    grant = authorize_read(key, caller)
+    silent = private_flag == stable
+    lookup = read(grant)
+    quiet = not silent
+    return reply(lookup, sink)

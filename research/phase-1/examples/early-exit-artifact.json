@@ -1,0 +1,9 @@
+{
+  "effects": ["authorizeRead", "read", "reply"],
+  "code": [
+    ["authorizeRead"],
+    ["read"],
+    ["returnNoContentIf", ["neg", ["same", ["public"], ["bit", false]]]],
+    ["reply"]
+  ]
+}

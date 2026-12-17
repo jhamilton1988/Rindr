@@ -1,46 +1,30 @@
-# Rindr
+# Rindr · Phase 1 research
 
-**A programming language research project exploring how much authority a program needs to do its job.**
+**Can two versions of a program do the same work under the same permissions?** This branch studies that question for a small Python-like language. It contains the reference host, five source examples, Lean proofs and the case files needed to check them.
 
-Rindr (pronounced *RIN-der*) pairs Python-like syntax with explicit rules for data access and side effects. The goal is to let developers move Python workloads over in stages, with the same rules for source code, compiled programs and their dependencies.
+[Research guide](research/phase-1/README.md) · [Language profile](research/phase-1/profile.md) · [Project status](docs/research-status.md) · [Roadmap](ROADMAP.md) · [Sponsorship](SPONSORSHIP.md)
 
-[Current status](docs/research-status.md) · [Roadmap](ROADMAP.md) · [Phase 1 research](https://github.com/jhamilton1988/Rindr/tree/phase-1-research/research/phase-1) · [Sponsorship](SPONSORSHIP.md)
+## Start with a missing record
 
-## What can a program reveal when a record is missing?
+A service looks up an account. The caller is allowed to read it, but the account does not exist. If the reply is still bound to the request, the caller can learn that the account is missing. Change only the destination’s request identifier and the service must withhold that answer.
 
-Imagine a service that looks up an account for a customer. The lookup succeeds, but there is no matching record. Can the service tell the recipient that the account is missing?
-
-In Rindr’s first service model, permission to read and permission to release a result are separate decisions. Change just the request identifier on the reply destination and the answer changes.
-
-| Case | Authorized lookups | Modeled response | Records delivered |
+| Case | Backing lookups | Modeled status | Records delivered |
 | --- | ---: | --- | ---: |
-| Reply belongs to the original request | 1 | `404 missing` | 0 |
-| Reply belongs to a different request | 1 | `403 unavailable` | 0 |
+| S11 · original request | 1 | `404 missing` | 0 |
+| S12 · different request | 1 | `403 unavailable` | 0 |
 
-[Run this pair in Python](https://github.com/jhamilton1988/Rindr/tree/phase-1-research/research/phase-1#run-the-host-study) or [inspect the Lean equations](https://github.com/jhamilton1988/Rindr/blob/phase-1-research/research/phase-1/cases/serial/Pair.lean). Both use synthetic data. The status codes describe model outcomes.
+[Run the pair with Python](research/phase-1/README.md#run-the-host-study) · [Inspect the equations for both cases](research/phase-1/cases/serial/Pair.lean)
 
-## Try the public preview
+## Explore the research
 
-From the repository root, run the policy model with Python 3.9 or later. It uses only the standard library.
+| Question | Where to look |
+| --- | --- |
+| Which operations can a program request? | [Annotated profile](research/phase-1/profile.md) and [example programs](research/phase-1/examples) |
+| What if a compiled write loses its condition? | [Serial study with 50 cases](research/phase-1/cases/serial/index.csv) and [artifact verification](research/phase-1/proofs/Lowering.lean) |
+| What if a service returns before releasing data? | [Early-return study with 108 cases](research/phase-1/cases/early-exit/index.csv) and [control-flow proofs](research/phase-1/proofs/EarlyExit.lean) |
+| Which claims hold beyond the examples? | [Proof guide and limits](research/phase-1/README.md#what-the-proofs-cover) |
+| How can I check the files myself? | [Run the host study](research/phase-1/README.md#run-the-host-study) or [run all Lean checks](research/phase-1/README.md#check-the-lean-proofs-and-cases) |
 
-```sh
-python3 research/experiments/phase-0/model.py
-```
+The proofs start with a mathematical representation of each program. The Python model runs on synthetic data in memory. The public materials support research and independent review. The full compiler, runtime and deployment infrastructure remain outside this branch.
 
-Look for `"cases_checked": 25`. The model compares observed events with [prewritten expectations](research/experiments/phase-0/expected.csv). One case lets a formatter return a display value. Two more check that it cannot claim file access or read a file under its own identity. All effects in this exercise happen in memory.
-
-## Where the project stands
-
-Rindr is in **experimental research**. This repository provides models, proofs and reproducible examples. A production compiler and runtime are still ahead.
-
-- **On this branch** you can [check the policy model and a Lean proof](docs/research-status.md#reproduce-the-phase-0-preview) about what a public observer can see.
-- **On [`phase-1-research`](https://github.com/jhamilton1988/Rindr/tree/phase-1-research)** you can inspect five example programs, run the reference host, and check how the model handles a changed guard or an early return.
-- **In the wider project** work is underway on a restricted compiler, a portable verifier and comparisons between the model and the executing runtime. The [status report](docs/research-status.md) separates those results from the public reproductions.
-
-## Supporting Rindr
-
-The next useful milestone is a public comparison of the same program through source and compiled paths. A reviewer should be able to see exactly which operations happened, including when the program was refused. [See the proposed sponsorship milestones and how to help](SPONSORSHIP.md).
-
-## License
-
-Rindr is available under the [Apache License, Version 2.0](LICENSE).
+[Main project page](https://github.com/jhamilton1988/Rindr/tree/main) · [Phase 0 preview](docs/research-status.md#reproduce-the-phase-0-preview) · [Apache License 2.0](LICENSE)
